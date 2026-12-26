@@ -1,54 +1,66 @@
 #include<iostream>
-#include "E:/UNI_WORK_ALL.LABS/DSA-FINAL-PROJECT/backend/game/Dungeon.h"
-#include "E:/UNI_WORK_ALL.LABS/DSA-FINAL-PROJECT/backend/game/Dungeon_Generator.h"
-#include "E:/UNI_WORK_ALL.LABS/DSA-FINAL-PROJECT/backend/game/Path_finding.h"
+#include "../backend/game/Dungeon.h"
+#include "../backend/game/Dungeon_Generator.h"
+#include "../backend/game/path_finding.h"
+#include "../backend/game/Dungeon_Population.h"
+
 using namespace std;
 
 int main() {
+
     Dungeon d(25, 41);
 
     DungeonGenerator gen(42);
+
     gen.generate(d, 12);
 
-    vector<Room> rooms = gen.getRooms();
+    cout << "Total rooms: "
+         << gen.getRooms().size() << endl;
 
-    Room first = rooms[0];
-    Room last = rooms[rooms.size() - 1];
+    cell s = {
+        gen.getRooms()[0].r +
+        gen.getRooms()[0].h / 2,
 
-    cell s, e;
-
-    s.r = first.r + first.h / 2;
-    s.c = first.c + first.w / 2;
-
-    e.r = last.r + last.h / 2;
-    e.c = last.c + last.w / 2;
-
-    cout << "Total rooms: " << rooms.size() << endl;
+        gen.getRooms()[0].c +
+        gen.getRooms()[0].w / 2
+    };
 
     if (Pathfinding::allReachable(d, s))
         cout << "All rooms are reachable." << endl;
-    else
-        cout << "Some rooms are unreachable." << endl;
 
-    vector<cell> path = Pathfinding::findPath(d, s, e);
+    DungeonPopulation pop(42);
 
-    if (path.empty()) {
-        cout << "No path found." << endl;
-        return 0;
-    }
+    pop.populate(d, gen.getRooms());
 
-    cout << "Path found successfully." << endl;
-    cout << "Shortest distance: " << path.size() - 1 << endl;
-
-    for (int i = 0; i < path.size(); i++)
-        d.setCell(path[i].r, path[i].c, '*');
-
-    d.setCell(s.r, s.c, '@');
-    d.setCell(e.r, e.c, 'X');
+    d.display();
 
     cout << endl;
 
-    d.display();
+    cell start = pop.getStart();
+    cell key = pop.getKey();
+    cell exitCell = pop.getExit();
+    cell door = pop.getDoor();
+
+    cout << "Player: "
+         << start.r << ", " << start.c << endl;
+
+    cout << "Key: "
+         << key.r << ", " << key.c << endl;
+
+    cout << "Door: "
+         << door.r << ", " << door.c << endl;
+
+    cout << "Exit: "
+         << exitCell.r << ", " << exitCell.c << endl;
+
+    if (Pathfinding::bfs(d, start, key))
+        cout << "Key is reachable." << endl;
+
+    if (!Pathfinding::bfs(d, start, exitCell))
+        cout << "Exit is locked." << endl;
+
+    if (pop.validate(d))
+        cout << "Dungeon validation successful." << endl;
 
     return 0;
 }

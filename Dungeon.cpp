@@ -21,7 +21,8 @@ bool Dungeon::isInside(int r, int c) const {
 bool Dungeon::isWalkable(int r, int c) const {
     if (!isInside(r, c))
         return false;
-    if (grid[r][c] != '.')
+    char val = grid[r][c];
+    if (val == '#' || val == 'D')
         return false;
     return true;
 }
